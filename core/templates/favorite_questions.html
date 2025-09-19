@@ -1,0 +1,66 @@
+{% load custom_filters %}
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>收藏筆記（S10）</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+</head>
+<body class="bg-light">
+
+<div class="container py-4">
+  <h2 class="mb-4">📚 收藏筆記（S10）</h2>
+
+  {% if favorites %}
+    {% for item in favorites %}
+      <div class="card mb-4 shadow-sm">
+        <div class="card-body">
+          <!-- 題目與取消收藏 -->
+          <div class="d-flex justify-content-between align-items-start gap-3">
+            <p class="mb-2 flex-grow-1"><strong>題目：</strong> {{ item.question.content }}</p>
+            <form method="POST" action="{% url 'toggle_favorite' item.question.id %}" class="flex-shrink-0">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-sm btn-outline-danger">🗑️ 取消收藏</button>
+            </form>
+          </div>
+
+          <!-- 題目選項 -->
+          <ul class="list-group mb-3">
+            <li class="list-group-item">A: {{ item.question.options.A }}</li>
+            <li class="list-group-item">B: {{ item.question.options.B }}</li>
+            <li class="list-group-item">C: {{ item.question.options.C }}</li>
+            <li class="list-group-item">D: {{ item.question.options.D }}</li>
+          </ul>
+
+          <!-- 正確答案 -->
+          {% with correct=item.question.answer %}
+            <p class="mb-3"><strong class="text-success">正確答案：</strong>
+              {{ correct }}：{{ item.question.options|get_item:correct }}
+            </p>
+          {% endwith %}
+
+          <!-- 筆記表單 -->
+          <form method="POST" action="{% url 'update_note' item.id %}">
+            {% csrf_token %}
+            <div class="mb-3">
+              <label for="note-{{ item.id }}" class="form-label">筆記：</label>
+              <textarea id="note-{{ item.id }}" name="note" class="form-control" rows="4" style="resize: vertical;">{{ item.note }}</textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">💾 儲存筆記</button>
+          </form>
+        </div>
+      </div>
+    {% endfor %}
+  {% else %}
+    <p class="text-muted">目前尚無筆記收藏。</p>
+  {% endif %}
+
+  <!-- 回主頁按鈕 -->
+  <div class="mt-4 text-center">
+    <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary w-100">⬅️ 返回主頁</a>
+  </div>
+</div>
+
+</body>
+</html>
